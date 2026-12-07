@@ -5,8 +5,9 @@ that are load-bearing — most of the review effort goes into these.
 
 ## The spec is the source of truth
 
-Every type mirrors a schema in a published TM Forum v5 OpenAPI document. When
-adding or changing one:
+Every type mirrors a schema in a published TM Forum OpenAPI document: the v5
+release, or, where TM Forum publishes no v5 (TMF697), the latest one, in a module
+of its own whose types never stand in for v5 ones. When adding or changing one:
 
 1. Read the actual OAS, not the PDF user guide and not another implementation.
    The documents live at [`github.com/tmforum-apis`](https://github.com/tmforum-apis).
@@ -38,7 +39,7 @@ So there are two suites, and both are required:
 | Suite | Checks | Run with |
 |---|---|---|
 | `tests/conformance.rs` | every vendored example parses and round-trips | `cargo test --test conformance` |
-| `tests/coverage.rs` | the model against the schemas: 215 Rust types over 462 v5 schemas | `cargo test --test coverage --features schemars` |
+| `tests/coverage.rs` | the model against the schemas: 250 Rust types over 550 schemas | `cargo test --test coverage --features schemars` |
 
 `coverage.rs` reads the pinned OpenAPI documents directly and compares them
 against the `schemars`-generated schema of each Rust type — so it checks the

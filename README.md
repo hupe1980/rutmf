@@ -58,6 +58,7 @@ cargo add rutmf --features api-tmf620,transport-reqwest
 | Feature | Default | Enables |
 |---|---|---|
 | `party`, `customer`, `product`, `order`, `service`, `resource`, `ticket`, `alarm`, `bill`, `account`, `usage` | ✅ | domain models (pure types, no I/O) |
+| `work-order` | | TMF697 Work Order **v4** types (TM Forum publishes no v5) |
 | `api` | | transport-agnostic client layer |
 | `transport-reqwest` | | ready-made `reqwest` transport, with OAuth2 client-credentials |
 | `api-tmf620` … `api-tmf679` | | one per covered API, see below |
@@ -125,6 +126,11 @@ also implement `HubLookup`. Each `rutmf::api::tmfXXX` module publishes its
 declared surface as `API` — every collection and the operations on it, held
 equal to the specification document by the test suite.
 
+**Field work orders.** TMF697 Work Order Management exists only as v4.0.0, so
+`rutmf::work_order` (feature `work-order`) models v4 in a module of its own: all
+eleven states, flat v4 references, the eight events. Types only, schema-checked
+like the rest.
+
 ℹ️ **TMF641 Service Ordering and TMF688 Event Management are deliberately absent**:
 neither has a v5 release, and this crate models v5 rather than pretending
 otherwise.
@@ -154,7 +160,7 @@ Undeclared collections return HTTP 404. Unsupported methods return HTTP 405 with
 
 ## 🔬 Conformance
 
-The test suite checks 610 official examples, maps 219 Rust types to 490 schemas, and exercises server responses against the operations declared by all 15 supported APIs. See the [coverage guide](https://hupe1980.github.io/rutmf/docs/coverage/) for the scope of those checks.
+The test suite checks 610 official examples, maps 250 Rust types to 550 schemas, and exercises server responses against the operations declared by all 15 supported APIs. See the [coverage guide](https://hupe1980.github.io/rutmf/docs/coverage/) for the scope of those checks.
 
 ## 🚀 Examples
 

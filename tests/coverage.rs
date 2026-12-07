@@ -1,4 +1,5 @@
-//! Schema coverage: the crate's types against the vendored v5 OAS documents.
+//! Schema coverage: the crate's types against the vendored OAS documents —
+//! v5, and TMF697 v4, the one API TM Forum publishes no v5 for.
 //!
 //! # Why this test exists
 //!
@@ -96,6 +97,14 @@ const SPECS: &[(&str, &str)] = &[
     ),
 ];
 
+/// The v4 documents: APIs TM Forum publishes no v5 for.
+///
+/// Swagger 2.0, so [`load_specs`] moves `definitions` to `components.schemas`
+/// and the schema-level checks run over them as over the v5 ones. They stay
+/// out of [`SPECS`], whose tests check the hub, listener and server surfaces a
+/// types-only v4 module does not have.
+const V4_SPECS: &[(&str, &str)] = &[("TMF697", "TMF697-WorkOrder-v4.0.0.swagger.json")];
+
 // --- reading the OAS -------------------------------------------------------
 
 /// Where the `OpenAPI` documents live: `$RUTMF_REFERENCE/oas` when the variable
@@ -117,6 +126,7 @@ fn spec_path(file: &str) -> PathBuf {
 fn load_specs() -> BTreeMap<&'static str, Yaml> {
     SPECS
         .iter()
+        .chain(V4_SPECS)
         .map(|(api, file)| {
             let path = spec_path(file);
             let raw = std::fs::read_to_string(&path).unwrap_or_else(|e| {
@@ -128,10 +138,23 @@ fn load_specs() -> BTreeMap<&'static str, Yaml> {
                     path.display()
                 )
             });
-            (
-                *api,
-                serde_norway::from_str(&raw).expect("spec is not valid YAML"),
-            )
+            let spec: Yaml = if file.ends_with(".swagger.json") {
+                // Swagger 2.0 keeps schemas under `definitions`; the checks read
+                // `components.schemas`. Rewriting the references and moving the
+                // map is the whole difference they see.
+                let raw = raw.replace("#/definitions/", "#/components/schemas/");
+                let mut spec: Yaml = serde_norway::from_str(&raw).expect("spec is not valid JSON");
+                let definitions = spec["definitions"].clone();
+                let mut components = serde_norway::Mapping::new();
+                components.insert("schemas".into(), definitions);
+                spec.as_mapping_mut()
+                    .expect("spec is an object")
+                    .insert("components".into(), Yaml::Mapping(components));
+                spec
+            } else {
+                serde_norway::from_str(&raw).expect("spec is not valid YAML")
+            };
+            (*api, spec)
         })
         .collect()
 }
@@ -481,6 +504,7 @@ fn mapped_types() -> Vec<Mapped> {
     use rutmf::service;
     use rutmf::ticket;
     use rutmf::usage;
+    use rutmf::work_order;
 
     mapping! {
         "TMF620" {
@@ -1064,6 +1088,79 @@ fn mapped_types() -> Vec<Mapped> {
                 "ObjectArrayCharacteristic",
             ] => core::Characteristic,
         }
+        "TMF697" {
+            // v4.0.0, the only TMF697 there is. Its types live in `work_order`
+            // and never stand in for v5 ones; value objects identical on the
+            // wire in both versions come from `core`.
+            "WorkOrder" => work_order::WorkOrder,
+            "WorkOrder_Create" => work_order::WorkOrderCreate,
+            "WorkOrder_Update" => work_order::WorkOrderUpdate,
+            "WorkOrderItem" => work_order::WorkOrderItem,
+            ["WorkRefOrValue", "Work"] => work_order::Work,
+            "WorkforceEmployeeAssignment" => work_order::WorkforceEmployeeAssignment,
+            "TimeSlot" => work_order::TimeSlot,
+            "WorkPrice" => work_order::WorkPrice,
+            "WorkRelationship" => work_order::WorkRelationship,
+            "RelatedWorkOrderItem" => work_order::RelatedWorkOrderItem,
+            "CancelWorkOrder" => work_order::CancelWorkOrder,
+            "CancelWorkOrder_Create" => work_order::CancelWorkOrderCreate,
+            // Eleven reference schemas with identical members, one type.
+            "EntityRef" => work_order::EntityRef,
+            "AgreementRef" => work_order::EntityRef,
+            "OrderRef" => work_order::EntityRef,
+            "OrderItemRef" => work_order::EntityRef,
+            "PaymentRef" => work_order::EntityRef,
+            "PlaceRef" => work_order::EntityRef,
+            "ProductOfferingPriceRef" => work_order::EntityRef,
+            "QuoteRef" => work_order::EntityRef,
+            "WorkOrderRef" => work_order::EntityRef,
+            "WorkRef" => work_order::EntityRef,
+            "WorkSpecificationRef" => work_order::EntityRef,
+            "AppointmentRef" => work_order::AppointmentRef,
+            "BillingAccountRef" => work_order::BillingAccountRef,
+            "RelatedParty" => work_order::RelatedParty,
+            "RelatedEntity" => work_order::RelatedEntity,
+            "RelatedChannel" => work_order::RelatedChannel,
+            "RelatedPlaceRefOrValue" => work_order::RelatedPlace,
+            "PlaceRefOrValue" => work_order::PlaceRefOrValue,
+            "PartyRefOrValue" => work_order::PartyRefOrValue,
+            "OrderRelationship" => work_order::Relationship,
+            "OrderItemRelationship" => work_order::Relationship,
+            "CharacteristicRelationship" => work_order::Relationship,
+            "Note" => work_order::Note,
+            "Price" => work_order::Price,
+            "PriceAlteration" => work_order::PriceAlteration,
+            "OrderPrice" => work_order::OrderPrice,
+            "OrderItemPrice" => work_order::OrderPrice,
+            "Characteristic" => work_order::Characteristic,
+            "Money" => core::Money,
+            "Quantity" => core::Quantity,
+            "TimePeriod" => core::TimePeriod,
+            [
+                "WorkOrderCreateEvent",
+                "WorkOrderAttributeValueChangeEvent",
+                "WorkOrderDeleteEvent",
+                "WorkOrderStateChangeEvent",
+                "WorkOrderInformationRequiredEvent",
+            ] => work_order::WorkOrderEvent,
+            [
+                "WorkOrderCreateEventPayload",
+                "WorkOrderAttributeValueChangeEventPayload",
+                "WorkOrderDeleteEventPayload",
+                "WorkOrderStateChangeEventPayload",
+                "WorkOrderInformationRequiredEventPayload",
+            ] => work_order::WorkOrderPayload,
+            [
+                "CancelWorkOrderCreateEvent",
+                "CancelWorkOrderStateChangeEvent",
+                "CancelWorkOrderInformationRequiredEvent",
+            ] => work_order::CancelWorkOrderEvent,
+            [
+                "CancelWorkOrderCreateEventPayload",
+                "CancelWorkOrderStateChangeEventPayload",
+                "CancelWorkOrderInformationRequiredEventPayload",
+            ] => work_order::CancelWorkOrderPayload,
+        }
     }
 }
 
@@ -1172,7 +1269,11 @@ fn requiredness_matches_the_specification() {
         // Create and patch bodies are authored, so they must enforce the full
         // set. Read models and nested types relax it on purpose — see
         // `rutmf::core::macros`.
-        if entry.base().ends_with("_FVO") || entry.base().ends_with("_MVO") {
+        // v4 names them `_Create` and `_Update`.
+        if ["_FVO", "_MVO", "_Create", "_Update"]
+            .iter()
+            .any(|suffix| entry.base().ends_with(suffix))
+        {
             // `@type` is the exception: the crate always *sends* it (see
             // `the_discriminator_is_always_on_the_wire`) but accepts a payload
             // that omits it, because servers do omit it. Demanding it here
@@ -1532,6 +1633,17 @@ const ENUMS: &[(&str, &str, &str)] = &[
     ),
     ("TMF622", "ItemAction", "ItemActionType"),
     ("TMF622", "TaskState", "TaskStateType"),
+    ("TMF697", "WorkOrderState", "WorkOrderStateType"),
+    ("TMF697", "WorkOrderState", "WorkOrderItemStateType"),
+    ("TMF697", "WorkState", "WorkStateType"),
+    (
+        "TMF697",
+        "WorkState",
+        "WorkforceEmployeeAssignmentStateType",
+    ),
+    ("TMF697", "CancellationState", "TaskStateType"),
+    ("TMF697", "ItemAction", "OrderItemActionType"),
+    ("TMF697", "PriceType", "PriceType"),
     ("TMF622", "ProductStatus", "ProductStatusType"),
     ("TMF632", "IndividualState", "IndividualStateType"),
     ("TMF632", "OrganizationState", "OrganizationStateType"),
@@ -1810,10 +1922,10 @@ fn every_wire_only_member_is_justified_by_the_corpus() {
 ///
 /// Quoted in `README.md` and the site; asserted by
 /// [`the_mapping_covers_every_type_the_model_declares`].
-const MAPPED_TYPE_COUNT: usize = 219;
+const MAPPED_TYPE_COUNT: usize = 250;
 
 /// How many v5 schemas those types are checked against.
-const MAPPED_SCHEMA_COUNT: usize = 490;
+const MAPPED_SCHEMA_COUNT: usize = 550;
 
 /// Members this crate types although the schema does not declare them.
 ///
@@ -3697,6 +3809,146 @@ fn every_declared_schema_is_modelled_or_excused() {
         stale.is_empty(),
         "`NOT_MODELLED` excuses schemas no vendored specification declares any \
          more; remove them: {stale:?}"
+    );
+}
+
+/// The v4 schemas with no Rust type of their own, and why.
+///
+/// Stricter than [`NOT_MODELLED`]: a v4 `…Ref` or event is not handled by a
+/// generic v5 type, so nothing here is excused by its name's suffix.
+const NOT_MODELLED_V4: &[(&str, &str, &str)] = &[
+    (
+        "TMF697",
+        "Addressable",
+        "abstract base; its members are on every resource",
+    ),
+    (
+        "TMF697",
+        "Entity",
+        "abstract base; its members are on every resource",
+    ),
+    (
+        "TMF697",
+        "Extensible",
+        "abstract base; `@type` and friends are on every type",
+    ),
+    (
+        "TMF697",
+        "Any",
+        "an untyped value; `Characteristic.value` is `serde_json::Value`",
+    ),
+    (
+        "TMF697",
+        "Error",
+        "the error body; `core::TmfError` reads it, and there is no client",
+    ),
+    ("TMF697", "EventSubscription", "the hub; there is no client"),
+    (
+        "TMF697",
+        "EventSubscriptionInput",
+        "the hub; there is no client",
+    ),
+    (
+        "TMF697",
+        "CancelOrder",
+        "unreferenced; `CancelWorkOrder` repeats its members",
+    ),
+    ("TMF697", "PartyRef", "unreferenced"),
+    (
+        "TMF697",
+        "Place",
+        "unreferenced; a place by value keeps its members in extensions",
+    ),
+    // The v4 party model, reachable only through `PartyRefOrValue`, whose
+    // lists of these are kept as received. The party record belongs to Party
+    // Management, which the crate models in v5.
+    (
+        "TMF697",
+        "Party",
+        "unreferenced; the party model is TMF632's",
+    ),
+    (
+        "TMF697",
+        "ContactMedium",
+        "party model, kept as JSON on `PartyRefOrValue`",
+    ),
+    (
+        "TMF697",
+        "MediumCharacteristic",
+        "reachable only via ContactMedium",
+    ),
+    (
+        "TMF697",
+        "PartyCreditProfile",
+        "party model, kept as JSON on `PartyRefOrValue`",
+    ),
+    (
+        "TMF697",
+        "ExternalReference",
+        "party model, kept as JSON on `PartyRefOrValue`",
+    ),
+    (
+        "TMF697",
+        "TaxExemptionCertificate",
+        "party model, kept as JSON on `PartyRefOrValue`",
+    ),
+    (
+        "TMF697",
+        "TaxDefinition",
+        "reachable only via TaxExemptionCertificate",
+    ),
+    (
+        "TMF697",
+        "AttachmentRefOrValue",
+        "reachable only via TaxExemptionCertificate",
+    ),
+    ("TMF697", "Attachment", "unreferenced"),
+    ("TMF697", "AttachmentRef", "unreferenced"),
+];
+
+/// Every v4 schema is mapped, an enumeration in [`ENUMS`], or excused by name.
+#[test]
+fn every_v4_schema_is_modelled_or_excused() {
+    let specs = load_specs();
+    let types = mapped_types();
+    let mut gaps = Vec::new();
+    let mut stale = Vec::new();
+
+    for (api, _) in V4_SPECS {
+        let declared: BTreeSet<&str> = specs[api]["components"]["schemas"]
+            .as_mapping()
+            .expect("the v4 document declares schemas")
+            .keys()
+            .filter_map(Yaml::as_str)
+            .collect();
+        for name in &declared {
+            let covered = types
+                .iter()
+                .any(|m| m.api == *api && m.schemas.contains(name))
+                || ENUMS.iter().any(|(a, _, s)| a == api && s == name)
+                || NOT_MODELLED_V4
+                    .iter()
+                    .any(|(a, n, _)| a == api && n == name);
+            if !covered {
+                gaps.push(format!("{api}/{name}"));
+            }
+        }
+        stale.extend(
+            NOT_MODELLED_V4
+                .iter()
+                .filter(|(a, n, _)| a == api && !declared.contains(n))
+                .map(|(a, n, _)| format!("{a}/{n}")),
+        );
+    }
+
+    assert!(
+        gaps.is_empty(),
+        "these v4 schemas have no Rust type; model them or add them to \
+         `NOT_MODELLED_V4` with the reason: {gaps:?}"
+    );
+    assert!(
+        stale.is_empty(),
+        "`NOT_MODELLED_V4` excuses schemas the document no longer declares: {stale:?}"
     );
 }
 

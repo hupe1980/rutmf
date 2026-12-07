@@ -69,6 +69,7 @@ jobs:
       - run: cargo check --no-default-features --features bill
       - run: cargo check --no-default-features --features account
       - run: cargo check --no-default-features --features usage
+      - run: cargo check --no-default-features --features work-order
       - run: cargo check --no-default-features --features api-tmf635
       - run: cargo check --no-default-features --features api-tmf666
       - run: cargo check --no-default-features --features api-tmf678
@@ -114,7 +115,7 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check --target wasm32-unknown-unknown --no-default-features --features party,customer,product,order,service,resource,ticket,alarm,bill,account,usage
+      - run: cargo check --target wasm32-unknown-unknown --no-default-features --features party,customer,product,order,service,resource,ticket,alarm,bill,account,usage,work-order
 
   docs:
     name: docs

@@ -1,6 +1,6 @@
 +++
 title = "API coverage"
-description = "Which TM Forum Open APIs rutmf implements, at which v5 version, and which are deliberately absent because TM Forum has not published a v5."
+description = "Which TM Forum Open APIs rutmf implements and at which version: fifteen v5 APIs end to end, TMF697 Work Order v4 types, and what is absent because TM Forum has no v5."
 weight = 60
 +++
 
@@ -30,6 +30,18 @@ is member-complete against its v5 schema — the build fails otherwise. Every
 client implements `HubOps` for event subscriptions; the six whose API declares
 `GET /hub/{id}` also implement `HubLookup`.
 
+### Types only: TMF697 Work Order (v4)
+
+| API | Version | Resources |
+|---|---|---|
+| **TMF697** Work Order Management | **v4.0.0** | `WorkOrder`, `CancelWorkOrder`, eight events |
+
+TM Forum publishes TMF697 only as v4, so `work_order` (feature `work-order`,
+off by default) models v4 in a module of its own: flat `RelatedParty` and
+`EntityRef` references that never stand in for the v5 types of the same name,
+`WorkOrderState` with all eleven states, and `timeOcurred` as TMF697 spells it.
+The schema gate checks it like the v5 modules. Types only: no client or server.
+
 Each API module also publishes the API's declared surface as `API` — every
 collection, including `hub` and those this crate does not model, with the
 operations declared on it. The server serves exactly that surface, the clients
@@ -58,7 +70,8 @@ let resource = resources.get_resource(&service.supporting_resource.unwrap()[0].i
 **TMF641 Service Ordering** and **TMF688 Event Management** are not here, and
 that is a decision rather than a gap: neither has a v5 release. The upstream
 TMF641 repository stops at v4.2.0, and TMF688 remains v4-only. This crate models
-v5 and does not pretend a v5 exists where one does not.
+v5 and does not pretend a v5 exists where one does not; it models v4 only where
+a field-service integration needs it and no v5 exists (TMF697).
 
 TMF638 does reference service orders, so `service::RelatedServiceOrderItem` is
 present — what is absent is a TMF641 *client*.
@@ -75,7 +88,7 @@ use. If you are porting v4 code and looking for `RatedProductUsage`, use
 
 The model types every reference, including references to entities whose API has
 no v5 release. Those stay unresolvable by design: there is no v5 client to resolve
-them with, and this crate does not model v4. Checked against the `tmforum-apis`
+them with. Checked against the `tmforum-apis`
 repositories on 2026-11-20:
 
 | Reference target | Its API | v5 upstream |

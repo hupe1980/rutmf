@@ -1,6 +1,6 @@
 [package]
 name = "rutmf"
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Ergonomic, v5-first Rust types and clients for the TM Forum Open API domain model (unofficial)"
@@ -31,7 +31,7 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = { version = "1.0.154", features = ["preserve_order", "arbitrary_precision", "raw_value"] }
+serde_json = { version = "1.0.157", features = ["preserve_order", "arbitrary_precision", "raw_value"] }
 indexmap = { version = "2.14.2", features = ["serde"] }
 # RFC 3339 timestamps behind `core::Timestamp`; fixed offsets need no tz database.
 jiff = { version = "1.0.1", default-features = false, features = ["std", "serde"] }
@@ -103,6 +103,9 @@ bill = ["party", "product"]
 account = ["party"]
 # Rated usage prices a product, for parties — TMF635.
 usage = ["party", "product"]
+# Field work orders — TMF697, published only as v4. Self-contained: its v4 references
+# are its own, so it depends on no other domain.
+work-order = []
 
 # --- client layer ---
 api = [
@@ -151,6 +154,7 @@ schemars = ["dep:schemars"]
 
 full = [
     "default",
+    "work-order",
     "api",
     "transport-reqwest",
     "api-tmf620",

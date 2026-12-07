@@ -98,6 +98,12 @@
 //! assert!(update.deletes("description"));
 //! ```
 //!
+//! ## Untrusted input
+//!
+//! Nesting deeper than `serde_json`'s limit of 128 is a parse error. Every
+//! recursive type here (order items, sub-items, units of work) reaches that limit on
+//! a 2 MiB thread in an optimised build; a debug build needs about 8 MiB.
+//!
 //! This is enforced over **all 610 vendored TM Forum examples**, every one of
 //! them, by `tests/conformance.rs`.
 //!
@@ -109,8 +115,8 @@
 //! pinned `OpenAPI` documents and fails if any specified member has no typed
 //! field, if any typed field is absent from the specification, if requiredness
 //! disagrees, or if a member the specification gives a closed vocabulary is
-//! typed as a `String` rather than an enumeration. It checks **219 Rust types
-//! against 490 v5 schemas**. Both suites are needed, and neither substitutes for
+//! typed as a `String` rather than an enumeration. It checks **250 Rust types
+//! against 550 schemas**. Both suites are needed, and neither substitutes for
 //! the other.
 //!
 //! [`Extensions`]: crate::core::Extensions
@@ -125,6 +131,7 @@
 //! | `party`, `customer`, `product`, `order` | domain models (**default**) |
 //! | `ticket`, `alarm` | the assurance domain: TMF621 tickets, TMF642 alarms |
 //! | `bill`, `account`, `usage` | monetisation: TMF678 bills, TMF666 accounts, TMF635 rated usage |
+//! | `work-order` | TMF697 Work Order **v4.0.0** types; TM Forum publishes no v5. Opt-in, no client |
 //! | `service`, `resource` | the inventory-side models — also on by default, because `product` needs them for its `realizingService` and `supportingResource` references |
 //! | `api` | the transport-agnostic client layer |
 //! | `transport-reqwest` | a ready-made `reqwest` transport, with `OAuth2` and retries |
@@ -189,6 +196,10 @@ pub mod bill;
 #[cfg(feature = "usage")]
 #[cfg_attr(docsrs, doc(cfg(feature = "usage")))]
 pub mod usage;
+
+#[cfg(feature = "work-order")]
+#[cfg_attr(docsrs, doc(cfg(feature = "work-order")))]
+pub mod work_order;
 
 #[cfg(feature = "alarm")]
 #[cfg_attr(docsrs, doc(cfg(feature = "alarm")))]

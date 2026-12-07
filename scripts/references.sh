@@ -10,6 +10,8 @@
 # machine until a pin is changed here on purpose.
 #
 # Adding an API: add a line below (repository, commit, file, sha256 — `shasum -a 256`).
+# Every line is a v5 OpenAPI 3 document except TMF697, which TM Forum publishes only as
+# v4.0.0 (Swagger 2.0); `tests/coverage.rs` loads it as `V4_SPECS`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,6 +35,7 @@ TMF666_AccountManagement 8b9c4f62cbf8c41f5b71f5836f48486a3fd856b8 TMF666-Account
 TMF669_PartyRole c55514aa2c28b5f63e328395b747457148800f99 TMF669-Party_Role_Management-v5.0.0.oas.yaml bcd250ef6a3337ef063e572198da1d2c9e7aa1fdd2c0ab8eba87d9fb92dd8645
 TMF678_CustomerBill 6d1628e7ac15f077083216f9bccd469e9f1af74f TMF678-CustomerBill-v5.0.0.oas.yaml 661587c5d236e364199218046a6db4266c639ca443b9a4f312ab89f2c8c6c181
 TMF679_ProductOfferingQualification 8ab73abb50c5edd3a1ccdd0dc8cd16f0d33032af TMF679-Product_Offering_Qualification-v5.0.0.oas.yaml 244cd3534e414f553857327e0a9cf8d783ee1a9b248048480ed7cb7a27a77485
+TMF697_Work_Order cb36aedeb26537d3eb5876bf6ba98abb6fddf0c5 TMF697-WorkOrder-v4.0.0.swagger.json 07ca44610fc220fd38a04bd4c8a62fc79d19308c5bee870e09e0d219e06ca9f6
 EOF
 }
 

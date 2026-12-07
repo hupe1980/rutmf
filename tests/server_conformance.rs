@@ -493,6 +493,8 @@ fn every_vendored_specification_is_exercised() {
         .expect("the specifications are missing; fetch them with `scripts/references.sh`")
         .filter_map(|entry| {
             let path = entry.ok()?.path();
+            // The v5 documents. TMF697 is a Swagger 2.0 `.json`: types only, no
+            // server surface, checked by `coverage.rs` alone.
             (path.extension()? == "yaml")
                 .then(|| path.file_name()?.to_str().map(ToOwned::to_owned))
                 .flatten()
