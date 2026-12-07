@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-07
+
+- Add `work_order` (feature `work-order`): TMF697 Work Order Management **v4.0.0** types, the only version TM Forum publishes. Covers `WorkOrder` with its create and update bodies, items, units of work, the cancellation task, all eleven `WorkOrderState` values and the eight events. The flat v4 `RelatedParty` and `EntityRef` are separate types from their v5 namesakes. The schema gate checks the module against the pinned v4 document.
+- Show a rated credit in `usage`: an exact negative duty-free amount, and a fractional VAT rate converted to the percentage `taxRate` expects.
+- Require `serde_json` 1.0.157, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650.
+- Document how deep untrusted payloads can nest, and box a work order item's `work` so nesting reaches the parser limit on a 2 MiB stack in debug builds too.
+
 ## [0.3.0] - 2026-11-23
 
 - Preserve exact JSON numbers for decimal amounts, including large invoices and credits. Reject values outside the exact decimal range.
@@ -1452,7 +1459,8 @@ Two features earlier plans promised are dropped rather than deferred.
   while nested types inside a response do not. `tests/coverage.rs` checks the
   division against the OAS.
 
-[Unreleased]: https://github.com/hupe1980/rutmf/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/hupe1980/rutmf/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/hupe1980/rutmf/releases/tag/v0.4.0
 [0.3.0]: https://github.com/hupe1980/rutmf/releases/tag/v0.3.0
 [0.2.0]: https://github.com/hupe1980/rutmf/releases/tag/v0.2.0
 [0.1.0]: https://github.com/hupe1980/rutmf/releases/tag/v0.1.0

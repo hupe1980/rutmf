@@ -65,9 +65,9 @@
   "url": config.base_url,
   "codeRepository": config.extra.repo_url,
   "programmingLanguage": "Rust",
-  "license": "https://spdx.org/licenses/Apache-2.0.html",
+  "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
   "author": {"@type": "Person", "name": config.extra.author | default(value="hupe1980")},
-  "keywords": "TM Forum, TMF Open API, TMF620, TMF622, TMF629, TMF632, TMF637, TMF638, TMF639, TMF630, Rust, OSS/BSS, telco, ODA, product catalog, product ordering"
+  "keywords": "TM Forum, TMF Open API v5, Rust, OSS/BSS, telco, ODA, TMF620, TMF621, TMF622, TMF629, TMF630, TMF632, TMF634, TMF635, TMF637, TMF638, TMF639, TMF642, TMF666, TMF669, TMF678, TMF679, TMF697, product catalog, product ordering, billing, usage, work order, field service"
 } | json_encode() | safe }}
 </script>
 {%- if is_page %}

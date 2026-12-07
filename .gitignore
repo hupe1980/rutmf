@@ -44,3 +44,6 @@ target
 /.specify/
 /.claude/
 /.agents/skills/speckit-*/
+
+# Bug reports and feature requests for external tools and crates, kept until fixed upstream.
+/FEEDBACK_*.md

@@ -142,8 +142,8 @@ silently untested one.
 
 **Against the schemas.** Round-tripping proves nothing about *coverage* — an
 unknown member survives in `extensions` whether or not the model understands it.
-So a second suite reads the OpenAPI documents and checks **219 Rust types against
-490 v5 schemas**: that every specified member has a typed field and every typed
+So a second suite reads the OpenAPI documents and checks **250 Rust types against
+550 schemas**: that every specified member has a typed field and every typed
 field is specified, that each member has the shape the spec gives it, that
 enumerations admit exactly the specified values, that requiredness matches, that
 discriminators are the values each schema's own `discriminator.mapping` names,

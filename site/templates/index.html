@@ -70,7 +70,24 @@
     absent</strong> &mdash; neither has a v5 release, and this crate models v5
     rather than pretending otherwise.
   </p>
+  <p class="muted">
+    <strong>TMF697 Work Order Management</strong> exists only as v4.0.0. Its types
+    are in <code>rutmf::work_order</code> (feature <code>work-order</code>), checked
+    against the v4 schema. Types only, with no client.
+  </p>
 </section>
+
+{%- if section.extra.faq %}
+<section class="wrap faq" aria-labelledby="faq-heading">
+  <h2 id="faq-heading">Questions</h2>
+  <dl>
+    {%- for item in section.extra.faq %}
+    <dt>{{ item.q }}</dt>
+    <dd>{{ item.a | markdown(inline=true) | safe }}</dd>
+    {%- endfor %}
+  </dl>
+</section>
+{%- endif %}
 
 <section class="wrap closing">
   <h2>Start where you are</h2>
@@ -90,3 +107,15 @@
   </div>
 </section>
 {% endblock content %}
+
+{% block head %}
+{%- if section.extra.faq %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{%- for item in section.extra.faq -%}
+{"@type":"Question","name":{{ item.q | json_encode() | safe }},"acceptedAnswer":{"@type":"Answer","text":{{ item.a | json_encode() | safe }}}}{% if not loop.last %},{% endif %}
+{%- endfor -%}
+]}
+</script>
+{%- endif %}
+{% endblock head %}

@@ -225,6 +225,11 @@ guess. The arithmetic is [`jiff`](https://docs.rs/jiff)'s, re-exported as
 
 `Money.value` accepts a JSON number or numeric string and stores it as a `rust_decimal::Decimal`. An invoice of `9007199254740992.01` and its negative credit serialize as exact JSON numbers. Decoding fails if the value would require rounding. Use `core::decimal_opt` for the same behavior on your own fields.
 
+`Price.taxRate` is a percentage: a VAT rate of `0.19` goes out as `19`. Multiply by
+`Decimal::ONE_HUNDRED` and call `normalize()`, or it goes out as `19.00`. Keep rated
+amounts at full precision and round on the bill. The `usage` module shows a credit of
+EUR -14.81481468 at 19 % surviving a round trip.
+
 ## `@type` polymorphism
 
 TMF630 v5 leans heavily on `@type` / `@baseType` / `@schemaLocation`. Every
@@ -312,6 +317,10 @@ name-based deduplication would do:
   `PolicyRef`, and their `FeatureRelationship`s diverge further still. Merging
   them would let you set a member the server silently drops, so `service::Feature`
   and `resource::Feature` are separate types.
+- **`RelatedParty` is version-specific.** v5 wraps the party in
+  `partyOrPartyRole`; TMF697 v4 sends it flat. `work_order::RelatedParty` is
+  its own type, so a v4 party cannot be put into a v5 field, or the reverse,
+  without a compile error.
 
 ## Shapes beyond create-read-update-delete
 

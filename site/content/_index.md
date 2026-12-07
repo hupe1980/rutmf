@@ -123,6 +123,22 @@ id = "TMF639"
 name = "Resource Inventory Management"
 version = "v5.0.0"
 resources = "Resource (four subclasses), ResourceGraph"
+
+[[extra.faq]]
+q = "Which TM Forum Open API versions does rutmf support?"
+a = "v5 for the fifteen APIs it implements end to end. TMF697 Work Order is published only as v4.0.0, so `rutmf::work_order` models v4."
+
+[[extra.faq]]
+q = "Is rutmf an official TM Forum library?"
+a = "No. It is an unofficial, MIT- or Apache-2.0-licensed implementation of the public TM Forum OpenAPI documents, and it is not CTK-certified."
+
+[[extra.faq]]
+q = "How is rutmf checked against the specifications?"
+a = "A test suite parses and re-encodes 610 official examples, compares 250 Rust types with 550 schemas member by member, and checks the server against every declared operation."
+
+[[extra.faq]]
+q = "Can I use the types without an HTTP client?"
+a = "Yes. The domain models are pure data with no I/O and build for `wasm32-unknown-unknown`. Clients and the server are opt-in features."
 +++
 
 ## Create a product offering
